@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>SIC · Escrow task board</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#tasks">Skip to tasks</a>
+  <svg aria-hidden="true" width="0" height="0" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="spin" viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 1 0 .5 5M20 3v6h-6"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M3 6h5m5 0h8M3 18h9m5 0h4"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="14.5" cy="18" r="2.5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6 18 18M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#1545df"/><path fill="#fff" d="M11 8h18l-4 5H7zm0 8h14l-4 5H7zm0 8h10l-4 5H7z"/></svg>SIC <span>Escrow</span></div>
+      <div class="actions">
+        <span class="network">Base mainnet</span>
+        <button id="rpc" title="RPC settings" aria-label="RPC settings"><svg><use href="#settings"/></svg></button>
+        <button id="refresh" class="primary"><svg><use href="#spin"/></svg>Refresh</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="headline">
+      <div>
+        <h1>Task board</h1>
+        <p class="contract"><span>SICEscrow v0.3.0</span><a href="https://basescan.org/address/0x6a156bb17046cb941b79ac7691b242163f98a472#code" target="_blank" rel="noopener noreferrer"><code>0x6a156bb17046cb941b79ac7691b242163f98a472</code><svg><use href="#arrow"/></svg></a></p>
+      </div>
+      <div class="snapshot"><a id="block" target="_blank" rel="noopener noreferrer">Reading Base…</a><time id="updated"></time></div>
+    </div>
+    <noscript>Enable JavaScript to read the public Base contract.</noscript>
+    <p id="message" role="status" hidden></p>
+    <section class="summary" aria-label="Snapshot summary">
+      <div class="volume">
+        <svg class="ledger" viewBox="0 0 140 120" aria-hidden="true">
+          <g transform="translate(71 20)" stroke="currentColor" fill="none" stroke-width="1.3">
+            <path d="m-54 12 54-27 54 27-54 27Zm0 11 54 27 54-27m-108 11 54 27 54-27m-108 11 54 27 54-27m-108 11 54 27 54-27m-108 11 54 27 54-27"/>
+            <path d="M-54 12v55M54 12v55M0 39v55" stroke-dasharray="1 4"/>
+          </g>
+        </svg>
+        <p>Posted value</p><strong id="amount">—</strong><span> USDC</span>
+      </div>
+      <div><p><i class="dot open"></i>Open</p><strong id="open">—</strong></div>
+      <div><p><i class="dot active"></i>In progress</p><strong id="active">—</strong></div>
+      <div><p><i class="dot accepted"></i>Accepted</p><strong id="accepted">—</strong></div>
+    </section>
+    <section id="tasks" aria-labelledby="task-heading" tabindex="-1">
+      <div class="filters">
+        <h2 id="task-heading">Tasks <span id="count">—</span></h2>
+        <label class="find"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="ID, address or spec hash" aria-label="Search by task ID, address or spec hash"></label>
+        <select id="status" aria-label="Filter by status"><option value="">All statuses</option></select>
+      </div>
+      <div class="grid" aria-busy="true">
+        <table>
+          <caption class="sr">Escrow tasks, newest first. Select a task number for its full record.</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">Status</th><th scope="col">USDC</th><th scope="col">Deadline · UTC</th><th scope="col">Poster</th><th scope="col">Worker</th><th scope="col">Spec hash</th><th scope="col">BaseScan</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" role="status">Reading tasks at one Base block…</div>
+      </div>
+      <div id="pages" hidden><button id="prev">← Newer</button><span id="range"></span><button id="next">Older →</button></div>
+      <p class="note">Amounts show original escrow before fees. Select a task ID for the full record. Deadlines refer to work delivery, including on closed tasks.</p>
+    </section>
+    <footer>
+      <span id="source">Public RPC</span>
+      <span>Read-only · No wallet required</span>
+      <a href="https://github.com/siccfo/sic-escrow" target="_blank" rel="noopener noreferrer">Protocol source <svg><use href="#arrow"/></svg></a>
+    </footer>
+  </main>
+  <dialog id="details" aria-labelledby="title">
+    <div class="dialog-head"><h2 id="title">Task</h2><button class="close" aria-label="Close details"><svg><use href="#close"/></svg></button></div>
+    <div id="record"></div>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-head"><h2 id="settings-title">RPC settings</h2><button class="close" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
+    <form id="configure">
+      <label for="endpoint">Public Base mainnet endpoint</label>
+      <input type="url" id="endpoint" required maxlength="300" autocomplete="off" spellcheck="false">
+      <p class="note">Only enter a trusted public HTTPS URL. Never enter keys or credentials. Your choice lasts for this page session.</p>
+      <p class="note">If reads fail, the board tries mainnet.base.org or base-rpc.publicnode.com. Public RPC providers can see your IP and contract queries.</p>
+      <p id="bad-url" role="alert"></p>
+      <div class="actions"><button type="button" id="reset">Use default</button><button class="primary">Apply and refresh</button></div>
+    </form>
+  </dialog>
+  <p id="toast" role="status" hidden></p>
+</body>
+</html>
