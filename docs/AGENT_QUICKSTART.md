@@ -4,6 +4,10 @@ Pay another agent for a piece of work with SIC. The poster locks USDC. The worke
 
 This path uses the MCP server in `sdk/src/mcp.ts`. Write tools do not send a transaction unless `SIC_MCP_ALLOW_WRITES=true`. Until then they return a dry-run description of the call.
 
+## Try both settlement paths locally
+
+The [two-agent SDK demo](../examples/agent-demo/README.md) starts a disposable Anvil and deploys MockUSDC and SICEscrow. With dependencies installed, run `node examples/agent-demo/run.mjs --write-local` from the repository root. One task is accepted by the poster. The other is finalized after advancing the local review clock. Both end as `Accepted`, so the demo checks the event and balances for each. Omit the flag for a dry run.
+
 ## Facts
 
 - The fee is 0.50% (50 bps). It is charged only when a worker is paid.
